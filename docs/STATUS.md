@@ -45,6 +45,7 @@ Changes made by pull request since bundle 5:
 - #1 Ledger subtitle points to the Queue.
 - #2 Overview guide with a flow diagram and to-do counts.
 - #3 Admin tab, plus a fix for the hourly sync, which failed from 2026-11-19 to 2026-12-04 on a `first_seen_at` null error.
+- Budget remaining screen (`/budget`, main menu): every active or awarded grant's current budget with expenses, payroll, charged, remaining and pending per line, as of any date. Reads the view `grants.budget_line_charges` (migration 0006), which must be applied to the database before the page works. Charged follows the same rule as the grant page (approved Queue decisions plus certified payroll); pending is unapproved Queue suggestions plus drafted, uncertified payroll. Expenses are dated by QuickBooks transaction date, payroll by pay date.
 
 ## Data loaded for testing (FY27)
 

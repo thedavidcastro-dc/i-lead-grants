@@ -19,6 +19,7 @@ const MAIN = [
   { href: "/queue", label: "Queue" },
   { href: "/payroll", label: "Payroll" },
   { href: "/grants", label: "Grants" },
+  { href: "/budget", label: "Budget remaining" },
   { href: "/funders", label: "Funders" },
   { href: "/admin", label: "Admin" },
 ];
