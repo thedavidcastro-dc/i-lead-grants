@@ -17,9 +17,7 @@ export default async function OverviewPage({
 
   const admin = createAdminClient().schema("grants");
 
-  const [accounts, classes, lastRun, q, openRuns, activeGrants] = await Promise.all([
-    supabase.from("qbo_accounts").select("id", { count: "exact", head: true }),
-    supabase.from("qbo_classes").select("id", { count: "exact", head: true }),
+  const [lastRun, q, openRuns, activeGrants] = await Promise.all([
     supabase.from("sync_runs").select("kind, status, started_at, finished_at, stats, error").order("started_at", { ascending: false }).limit(1).maybeSingle(),
     queueCounts(),
     admin.from("payroll_periods").select("id", { count: "exact", head: true }).neq("status", "certified"),
@@ -65,31 +63,27 @@ export default async function OverviewPage({
       <HowItWorks isAdmin={profile.role === "admin"} />
 
       <div className="rounded-md border border-line bg-panel p-4 text-sm">
-        <p className="font-medium">Last sync</p>
-        {lastRun.data ? (
-          <p className="text-muted mt-1">
-            {lastRun.data.kind} · {lastRun.data.status} · started{" "}
-            {new Date(lastRun.data.started_at).toLocaleString("en-US", { timeZone: "America/New_York" })}
-            {lastRun.data.error && <span className="text-accent"> · {lastRun.data.error}</span>}
-          </p>
-        ) : (
-          <p className="text-muted mt-1">No sync has run yet.</p>
-        )}
-        <p className="text-muted mt-1">
-          Reference data: {(accounts.count ?? 0).toLocaleString()} <Link href="/reference/accounts" className="text-navy underline">accounts</Link>
-          {" · "}{(classes.count ?? 0).toLocaleString()} <Link href="/reference/classes" className="text-navy underline">classes</Link>
+        <p>
+          <span className="font-medium">QuickBooks sync</span>
+          <span className="text-muted">
+            {" · "}
+            {lastRun.data ? (
+              <>
+                last run {new Date(lastRun.data.started_at).toLocaleString("en-US", { timeZone: "America/New_York" })}
+                {" · "}
+                <span className={lastRun.data.status === "error" ? "text-accent" : lastRun.data.status === "ok" ? "text-good" : ""}>{lastRun.data.status}</span>
+              </>
+            ) : "no sync has run yet"}
+            {profile.role === "admin" && (
+              <>
+                {" · "}
+                {conn?.status === "connected" ? <span className="text-good">connected</span> : <span className="text-warn">not connected</span>}
+              </>
+            )}
+            {" · "}
+          </span>
+          <Link href="/admin" className="text-navy underline">Admin</Link>
         </p>
-        {profile.role === "admin" && (
-          <p className="mt-2">
-            QuickBooks:{" "}
-            {conn?.status === "connected" ? (
-              <span className="text-good">connected to {conn.company_name ?? conn.realm_id} ({conn.environment})</span>
-            ) : (
-              <span className="text-warn">not connected</span>
-            )}{" "}
-            · <Link href="/settings/quickbooks" className="text-navy underline">manage</Link>
-          </p>
-        )}
       </div>
     </div>
   );
