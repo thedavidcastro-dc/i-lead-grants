@@ -90,8 +90,8 @@ const STEPS: Array<{ title: string; where: string; href: string; body: React.Rea
   },
   {
     title: "Sync QuickBooks",
-    where: "Sync",
-    href: "/settings/sync",
+    where: "Admin",
+    href: "/admin",
     admin: true,
     body: <>Copies expense lines from QuickBooks into the <Link href="/ledger" className="underline">Ledger</Link>. QuickBooks is only read, never changed. Run it whenever you want newer transactions.</>,
   },

@@ -132,7 +132,10 @@ async function storeTransactions(db: Db, entity: TxnEntity, txns: QboTxn[], stat
 
   const incoming = txns.flatMap((t) => normalizeLines(entity, t));
   const seen = new Set<string>();
-  const upserts: Record<string, unknown>[] = [];
+  // New and changed lines are written in separate calls: a bulk upsert sends the union of
+  // all rows' keys, so mixing them would write first_seen_at = null on the changed rows.
+  const inserts: Record<string, unknown>[] = [];
+  const updates: Record<string, unknown>[] = [];
   const changedExistingIds: string[] = [];
 
   for (const l of incoming) {
@@ -141,18 +144,19 @@ async function storeTransactions(db: Db, entity: TxnEntity, txns: QboTxn[], stat
     const prev = existingMap.get(key);
     const is_expense = l.account_id ? expenseAccounts.has(l.account_id) : true;
     if (!prev) {
-      upserts.push({ ...l, is_expense, deleted: false, first_seen_at: now, last_changed_at: now });
+      inserts.push({ ...l, is_expense, deleted: false, first_seen_at: now, last_changed_at: now });
       stats.linesNew++;
     } else if (prev.content_hash !== l.content_hash || prev.deleted) {
-      upserts.push({ ...l, is_expense, deleted: false, last_changed_at: now });
+      updates.push({ ...l, is_expense, deleted: false, last_changed_at: now });
       changedExistingIds.push(prev.id);
       stats.linesChanged++;
     } else {
       stats.linesUnchanged++;
     }
   }
-  if (upserts.length) {
-    const { error } = await g.from("qbo_lines").upsert(upserts, { onConflict: "txn_type,txn_id,line_id" });
+  for (const batch of [inserts, updates]) {
+    if (!batch.length) continue;
+    const { error } = await g.from("qbo_lines").upsert(batch, { onConflict: "txn_type,txn_id,line_id" });
     if (error) throw new Error(`qbo_lines: ${error.message}`);
   }
 
