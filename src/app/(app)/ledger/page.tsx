@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,7 +47,9 @@ export default async function LedgerPage({
         <p className="text-xs tracking-[0.14em] uppercase text-accent font-mono">Synced ledger</p>
         <h1 className="text-2xl font-semibold text-navy mt-1">Expenditure lines</h1>
         <p className="text-muted text-sm mt-1">
-          One row per expense line as it appears in QuickBooks. Classification to grants arrives in the next bundle.
+          One row per expense line as it appears in QuickBooks. This view is read-only; to charge lines to a grant, mark them unrestricted or exclude them, use the{" "}
+          <Link href="/queue" className="underline">Queue</Link>. Payroll lines are handled under{" "}
+          <Link href="/payroll" className="underline">Payroll</Link>.
         </p>
       </div>
 
