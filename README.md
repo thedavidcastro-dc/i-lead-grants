@@ -2,7 +2,8 @@
 
 I-LEAD's grant subledger: reads QuickBooks Online (never writes), classifies expenses and
 payroll to grants, and produces funder invoices and expenditure reports. Design doc and
-`docs/phase1-spec.md` describe the system.
+`docs/phase1-spec.md` describe the system. **Start with `docs/STATUS.md`** for the current
+state, decisions and next steps.
 
 ## Local development
 
